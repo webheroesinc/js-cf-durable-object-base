@@ -1,6 +1,6 @@
 /// <reference types="@cloudflare/workers-types" />
 
-import { Miniflare } from 'miniflare';
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 
 // Resolve paths relative to this file without Node's path/url modules, whose types
 // would clash with the Workers types the tests are checked against
@@ -17,17 +17,19 @@ export interface DurableObjectFixture {
 }
 
 export async function setupDurableObject(): Promise<DurableObjectFixture> {
-    const mf = new Miniflare({
-        modules: true,
-        scriptPath: resolve('fixtures/dist/durable-object-test.js'),
-        bindings: {
-            LOG_LEVEL: 'fatal',
-        },
-        durableObjects: {
-            TEST_DO: 'TestDurableObject',
-        },
-        modulesRoot: resolve('..'),
-    });
+    const mf = new Miniflare(
+        convertV4MiniflareOptions({
+            modules: true,
+            scriptPath: resolve('fixtures/dist/durable-object-test.js'),
+            bindings: {
+                LOG_LEVEL: 'fatal',
+            },
+            durableObjects: {
+                TEST_DO: 'TestDurableObject',
+            },
+            modulesRoot: resolve('..'),
+        })
+    );
 
     const TEST_DO = (await mf.getDurableObjectNamespace(
         'TEST_DO'
